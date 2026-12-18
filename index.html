@@ -1045,9 +1045,12 @@ function stopLook(e){
  if(look?.id!==e.pointerId)return;
  const tap=e.type==='pointerup'&&look.touch&&look.travel<10;
  look=null;
- if(tap&&findTarget()){
-  const t=findTarget(),p=loc(t.x,t.y,t.z,70),r=canvas.getBoundingClientRect();
-  if(p&&Math.hypot(e.clientX-r.left-p[0],e.clientY-r.top-p[1])<64)interact();
+ if(tap){
+  const t=findTarget();
+  if(t){
+   const p=loc(t.x,t.y,t.z,70),r=canvas.getBoundingClientRect();
+   if(p&&Math.hypot(e.clientX-r.left-p[0],e.clientY-r.top-p[1])<64)interact(t);
+  }
  }
 }
 for(const type of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,stopLook);
@@ -1204,8 +1207,8 @@ function collect(l){
  $('explored').textContent=echoes.size+' '+(echoes.size===1?'echo':'echoes')+' found';return true;
 }
 $('explored').textContent=echoes.size+' '+(echoes.size===1?'echo':'echoes')+' found';
-function interact(){
- const l=findTarget();
+function interact(chosen){
+ const l=chosen??findTarget();
  if(!l){status('Move closer and face something to interact.');return;}
  if(l.kind==='knock'){
   const counted=collect(l);status(counted?'Three knocks. From the inside, two answer.':'Two knocks answer from the other side.');
@@ -1237,7 +1240,7 @@ function removeMarker(){
  if(best===null){status('Face a nearby waystone to remove it.');return;}
  markers.delete(best);persist();status('Waystone lifted.',1400);
 }
-$('use').addEventListener('click',interact);
+$('use').addEventListener('click',()=>interact());
 $('place').addEventListener('click',placeMarker);
 $('unplace').addEventListener('click',removeMarker);
 
